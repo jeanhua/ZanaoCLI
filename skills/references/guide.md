@@ -41,10 +41,12 @@ zanao posts hot --json | jq '.[].title'
 
 帖子列表、热门、搜索、详情都会返回图片链接，均为可直接访问的完整 https 地址（相对路径已自动补全 CDN host）：
 
-- `posts list/hot/search/search-history` 的文本输出末尾带 `[图片: https://b1.cdn.zanao.com/upload/... ...]`，多张以空格分隔；无图帖子不显示该段
+- `posts list/hot/search/search-history` 的文本输出末尾带 `[图片: https://b1.cdn.zanao.com/upload/...@!common ...]`，多张以空格分隔；无图帖子不显示该段
 - `posts info` 详情文本中为单独一行 `图片: https://...`
 - JSON 输出中字段为 `img_paths`（数组）、`headimgurl`（发帖人头像，含 `@!sm_w100_h100` 缩略参数），评论/回复里为 `headimgurl`
 - 需要看图时直接取这些链接下载即可，例如：`curl -o pic.jpg '<链接>'`
+
+**取值注意**：赞哦图床禁止访问原图，不带样式后缀会返回 403（AccessDenied，`Forbidden access to the original image`）。`img_paths` 的链接会自动补上 `@!common`，头像自带 `@!sm_w100_h100`。这些后缀**不能去掉**，手动拼 URL 时也必须带上。`@!common` 是官方网页端使用的规格，保留原始宽高比、长边最高 1080、不裁剪。
 
 ## 角色要求
 
