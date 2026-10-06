@@ -23,11 +23,14 @@ description: 赞哦校园集市完整操作技能，覆盖入门配置（环境�
 ## 命令速查（完整版见 references/guide.md）
 
 ```bash
-zanao posts list | hot | search | search-history   # 浏览
+zanao posts list | hot | search | search-history   # 浏览（含图片链接）
+zanao posts info --thread <帖子ID>                 # 帖子详情（含图片链接）
 zanao comment list --thread <帖子ID>               # 看评论
 zanao categories                                    # 分类
 zanao user info | messages                         # 用户
 ```
+
+帖子输出中的 `[图片: https://...]` / JSON 的 `img_paths` 均为完整可访问链接，需要看图直接取用。详见 references/guide.md。
 
 ## 操作顺序
 

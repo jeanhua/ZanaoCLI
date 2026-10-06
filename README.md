@@ -95,8 +95,11 @@ zanao categories       # 查看所有分类及 ID（发帖时用）
 
 ```bash
 zanao posts hot --json | jq '.[].title'
+zanao posts hot --json | jq '.[].img_paths'          # 帖子图片（完整链接数组）
 zanao comment list --thread 12345 --json | jq '.[].content'
 ```
+
+帖子列表、热门、搜索、详情输出都会包含图片链接 `img_paths`（多张，已补全为完整 https 地址）、`headimgurl`（发帖人头像）；无图帖子 `img_paths` 为空数组。
 
 ## 命令速查
 
@@ -106,6 +109,7 @@ zanao comment list --thread 12345 --json | jq '.[].content'
 | `posts hot` | 热门帖子 |
 | `posts search` | 实时搜索 |
 | `posts search-history` | 历史搜索 |
+| `posts info` | 帖子详情（含图片链接） |
 | `posts like / unlike` | 点赞/取消点赞帖子 |
 | `posts create` | 发布新帖子 |
 | `posts finish` | 标记帖子完成 |

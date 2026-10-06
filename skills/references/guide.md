@@ -13,7 +13,7 @@ export ZANAO_SCHOOL_ALIAS=scu   # 四川大学，其他学校替换对应代码
 
 建议写入 `~/.zshrc` 或 `~/.bashrc` 持久化。
 
-## 常用命令速查
+## 命令速查
 
 ```bash
 # 浏览
@@ -21,6 +21,7 @@ zanao posts list                          # 最新帖子
 zanao posts hot                           # 热门帖子
 zanao posts search --keyword '二手书'     # 搜索当前分类
 zanao posts search-history --keyword '考研' --range 1m  # 历史搜索（最近1个月）
+zanao posts info --thread <帖子ID>        # 帖子详情（含正文图片）
 
 # 评论
 zanao comment list --thread <帖子ID>      # 查看评论
@@ -35,6 +36,15 @@ zanao categories                          # 查看所有分类及 ID
 # JSON 输出（适合脚本处理）
 zanao posts hot --json | jq '.[].title'
 ```
+
+## 图片字段
+
+帖子列表、热门、搜索、详情都会返回图片链接，均为可直接访问的完整 https 地址（相对路径已自动补全 CDN host）：
+
+- `posts list/hot/search/search-history` 的文本输出末尾带 `[图片: https://b1.cdn.zanao.com/upload/... ...]`，多张以空格分隔；无图帖子不显示该段
+- `posts info` 详情文本中为单独一行 `图片: https://...`
+- JSON 输出中字段为 `img_paths`（数组）、`headimgurl`（发帖人头像，含 `@!sm_w100_h100` 缩略参数），评论/回复里为 `headimgurl`
+- 需要看图时直接取这些链接下载即可，例如：`curl -o pic.jpg '<链接>'`
 
 ## 角色要求
 
