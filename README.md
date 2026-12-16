@@ -26,14 +26,57 @@ make build     # 输出到 build/zanao
 
 ## 配置
 
-使用前设置以下环境变量（建议写入 `~/.zshrc` 或 `~/.bashrc`）：
+### 登录（推荐）
+
+支持微信授权登录与手机号/用户名 + 密码登录，登录态保存在本地配置文件（默认 `<用户配置目录>/zanao/config.json`，可用 `ZANAO_CONFIG` 指定），CLI 与 ZanaoMCP 共用：
+
+**方式一：微信授权登录（推荐）**
+
+```bash
+zanao login --wechat --school scu
+```
+
+命令会输出形如 `weixin://dl/business/?t=...` 的登录链接及登录 code，并尝试用系统默认方式打开链接；在微信中打开该链接并确认授权后，命令会自动轮询 `/user/qq/logincheck` 完成登录。若微信小程序已提示登录成功但网页端 logincheck 仍返回等待，Windows 下会额外从本地微信小程序进程的登录响应中提取本次新 token，并自动识别学校别名；若登录链接无法拉起小程序，也可直接在微信中打开“赞哦校园集市”小程序。链接过期会自动重新生成。`--timeout` 可调整等待超时（默认 3 分钟）。
+
+**方式二：手机号/用户名 + 密码登录**
+
+调用 App 端 `/user/loginpost` 登录接口：
+
+```bash
+zanao login --username 13800000000 --school scu
+# 密码会交互提示输入；也可用环境变量避免明文出现在命令历史：
+ZANAO_PASSWORD=your_password zanao login --username 13800000000 --school scu
+# 不传 --school 时会尝试通过账号自动识别学校别名
+```
+
+也可以直接导入抓包得到的 token：
+
+```bash
+zanao login --token <X-Sc-Od> --school scu
+```
+
+> 注意：官方 App / 小程序 / 网页端都没有“短信验证码登录”接口。已探测到的短信接口 `/tutor-api/sms/codesend`、`/tutor-api/sms/codeverify` 需要在已登录状态下调用，用于手机号验证，而不是登录。
+
+查看登录状态 / 退出登录：
+
+```bash
+zanao login --status
+zanao logout
+```
+
+### 环境变量（可选，优先级高于本地配置）
 
 ```bash
 export ZANAO_TOKEN=<你的 token>
 export ZANAO_SCHOOL_ALIAS=scu   # 四川大学，其他学校替换对应代码
+# 可选：不保存 token，运行时自动用账号密码登录
+export ZANAO_USERNAME=13800000000
+export ZANAO_PASSWORD=your_password
 ```
 
-**获取 Token**：登录赞哦微信小程序，用抓包工具（Fiddler、Charles、mitmproxy 均可）捕获任意请求，取请求头 `X-Sc-Od` 的值。
+**手动获取 Token**：运行 `zanao login --wechat` 自动获取，或登录赞哦微信小程序，用抓包工具（Fiddler、Charles、mitmproxy 均可）捕获任意请求，取请求头 `X-Sc-Od` 的值。
+
+> Token 失效（errno=20）时，客户端会优先调用 App 端 `/app/checkuser` 返回的 `refresh_token` 自动续期；若设置了 `ZANAO_USERNAME` / `ZANAO_PASSWORD`，也会自动重新登录并重试请求。
 
 ## 用法
 
@@ -107,6 +150,8 @@ zanao comment list --thread 12345 --json | jq '.[].content'
 
 | 命令 | 说明 |
 |------|------|
+| `login` | 微信授权登录（`--wechat`）或手机号/用户名 + 密码登录，保存本地登录态 |
+| `logout` | 清除本地登录态 |
 | `posts list` | 最新帖子列表 |
 | `posts hot` | 热门帖子 |
 | `posts search` | 实时搜索 |
@@ -131,6 +176,7 @@ ZanaoCLI/
 ├── Makefile
 ├── cmd/                  # 命令定义
 │   ├── root.go           # 根命令、全局 flag、auth 校验
+│   ├── login.go          # 登录/退出/登录状态
 │   ├── posts.go
 │   ├── comment.go
 │   ├── user.go
@@ -138,7 +184,12 @@ ZanaoCLI/
 ├── zanao/                # 赞哦 API 客户端
 │   ├── zanao.go
 │   ├── model.go
-│   └── header.go
+│   ├── header.go         # 小程序端请求头
+│   ├── sign.go           # App 端请求签名（X-Sc-Ah）
+│   ├── app.go            # App 端登录/刷新接口
+│   ├── wechat.go         # 微信授权登录（授权链接 + 状态轮询）
+│   ├── wechat_scan*.go   # Windows 下从微信小程序运行时提取登录 token 的兜底实现
+│   └── auth.go           # 登录态解析与本地配置
 ├── internal/output/      # 输出格式化（文本/JSON）
 │   └── output.go
 └── skills/               # Claude Code Skill 工作流

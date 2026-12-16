@@ -2,14 +2,21 @@
 
 ## 环境变量
 
-使用前必须设置以下两个环境变量：
+使用前需要登录（任选一种方式）：
 
 ```bash
+# 方式一：微信授权登录（推荐，生成 weixin:// 登录链接并轮询授权结果）
+zanao login --wechat --school scu
+
+# 方式二：手机号/用户名 + 密码登录（token 会保存到本地配置，CLI 与 MCP 共用）
+zanao login --username 13800000000 --school scu
+
+# 方式三：环境变量（优先级高于本地配置）
 export ZANAO_TOKEN=<你的 token>
 export ZANAO_SCHOOL_ALIAS=scu   # 四川大学，其他学校替换对应代码
 ```
 
-**如何获取 token**：在微信小程序中打开赞哦，用抓包工具（如 Charles、mitmproxy）捕获任意请求，取 `X-Sc-Od` 请求头的值即为 token。
+**如何获取 token**：运行 `zanao login --wechat` 按提示在微信中打开链接完成授权（Windows 下即使网页 logincheck 一直等待，也会尝试从本地微信小程序登录结果中读取 token）；或运行 `zanao login --username ...` 密码登录；也可以在微信小程序中打开赞哦，用抓包工具（如 Charles、mitmproxy）捕获任意请求，取 `X-Sc-Od` 请求头的值即为 token。官方没有短信验证码登录接口（短信接口仅用于登录后的手机号验证）。
 
 建议写入 `~/.zshrc` 或 `~/.bashrc` 持久化。
 
